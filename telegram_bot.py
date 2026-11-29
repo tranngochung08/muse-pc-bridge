@@ -46,10 +46,13 @@ def on_message(m):
     cmd = text.split()[0].lower().split('@')[0]
     if cmd in ('/start', '/help'): send(chat, HELP); return
     if cmd == '/status':
-        send(chat, 'Bridge: %s\nMuse access: %s\nClaude permission: %s\nPublic URL: %s' % (
-            'running', 'ON' if enabled() else 'LOCKED', claude_runner.perm(), public_url() or '(not set)')); return
-    if cmd == '/new': state_set('session_telegram', None); send(chat, 'New conversation started.'); return
-    if cmd == '/newmuse': state_set('session_muse', None); send(chat, 'Muse conversation reset.'); return
+        send(chat, 'Bridge: %s\nAI engine: %s (%s)\nMuse access: %s\nPermission: %s\nPublic URL: %s' % (
+            'running', claude_runner.engine(), claude_runner.brain_name(), 'ON' if enabled() else 'LOCKED',
+            claude_runner.perm(), public_url() or '(not set)')); return
+    if cmd == '/new':
+        state_set('session_telegram', None); state_set('history_telegram', None); send(chat, 'New conversation started.'); return
+    if cmd == '/newmuse':
+        state_set('session_muse', None); state_set('history_muse', None); send(chat, 'Muse conversation reset.'); return
     if cmd == '/lock': state_set('enabled', False); approvals.deny_all(); send(chat, '🔒 Muse is locked out. /unlock to allow again.'); return
     if cmd == '/unlock': state_set('enabled', True); send(chat, '🔓 Muse can use the bridge again.'); return
     if cmd == '/key':
@@ -60,7 +63,7 @@ def on_message(m):
         import chrome_remote as CR
         s = CR.new_session(text[len('/chrome'):].strip())
         send(chat, '🖐 Control Chrome (expires in 15 min):\n%s/remote?t=%s' % (public_url() or 'http://127.0.0.1:%s' % CFG['port'], s['tok'])); return
-    send(chat, '⏳ Claude is working…')
+    send(chat, '⏳ %s is working…' % claude_runner.brain_name())
     claude_runner.submit(text, channel='telegram',
                          on_done=lambda j: send(chat, j['reply'] or ('Error: ' + j['error'])))
 

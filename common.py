@@ -16,6 +16,11 @@ DEFAULTS = {
     'workdir': './workspace',
     'read_dirs': ['./workspace'],
     'auto_write_dirs': ['./workspace/inbox'],
+    'engine': 'claude',                   # claude | openai (any OpenAI-compatible API, e.g. free Groq/Gemini/OpenRouter/Ollama)
+    'llm_base_url': '',
+    'llm_api_key': '',
+    'llm_model': '',
+    'llm_max_steps': 10,
     'claude_model': '',
     'claude_permission': 'readonly',      # readonly | edits | full
     'claude_timeout_sec': 1800,
@@ -74,7 +79,7 @@ _PATS = [r'mpb_[A-Za-z0-9_\-]{20,}', r'sk-[A-Za-z0-9_\-]{16,}', r'\b\d{8,10}:[A-
          r'(?i)(authtoken|api[_-]?key|token|secret|password|passwd)(["\'\s:=]+)[^\s"\',]{6,}']
 def redact(s):
     s = str(s)
-    for k in (state_get('api_key'), CFG.get('telegram_bot_token')):
+    for k in (state_get('api_key'), CFG.get('telegram_bot_token'), CFG.get('llm_api_key')):
         if k: s = s.replace(k, '[hidden]')
     for p in _PATS:
         s = re.sub(p, lambda m: (m.group(1) + m.group(2) + '[hidden]') if m.lastindex and m.lastindex >= 2 else '[hidden]', s)

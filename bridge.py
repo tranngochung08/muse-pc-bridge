@@ -93,7 +93,8 @@ class H(BaseHTTPRequestHandler):
         if not p.startswith('/v1/'): self._send(404, {'error': 'not found'}); return
         if not self._auth(): return
         if p == '/v1/status':
-            self._send(200, {'ok': True, 'claude_permission': claude_runner.perm(), 'claude_busy': claude_runner.RUN_LOCK.locked(),
+            self._send(200, {'ok': True, 'engine': claude_runner.engine(), 'brain': claude_runner.brain_name(),
+                             'claude_permission': claude_runner.perm(), 'claude_busy': claude_runner.RUN_LOCK.locked(),
                              'telegram': bool(telegram_bot.TOKEN and telegram_bot.OWNER)}); return
         if p == '/v1/claude':
             self._send(200, {'jobs': [claude_runner.view(j) | {'text': j['text'][:200]} for j in sorted(
@@ -200,8 +201,12 @@ def tunnel():
             log('ngrok exited', pr.wait()); time.sleep(15)
 
 if __name__ == '__main__':
-    log('muse-pc-bridge starting on 127.0.0.1:%d | claude permission: %s' % (PORT, claude_runner.perm()))
-    if not shutil.which('claude'): log('WARNING: `claude` (Claude Code CLI) not found in PATH')
+    log('muse-pc-bridge starting on 127.0.0.1:%d | engine: %s (%s) | permission: %s' % (
+        PORT, claude_runner.engine(), claude_runner.brain_name(), claude_runner.perm()))
+    if claude_runner.engine() == 'claude' and not shutil.which('claude'):
+        log('WARNING: `claude` (Claude Code CLI) not found. Install it, or set "engine": "openai" to use a free model API instead.')
+    if claude_runner.engine() == 'openai' and not CFG.get('llm_base_url'):
+        log('WARNING: engine "openai" needs llm_base_url / llm_api_key / llm_model in config.json')
     api_key()
     telegram_bot.start()
     if str(CFG.get('tunnel')).lower() in ('ngrok', 'cloudflared'): threading.Thread(target=tunnel, daemon=True).start()

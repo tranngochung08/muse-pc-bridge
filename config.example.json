@@ -9,6 +9,12 @@
   "read_dirs": ["./workspace"],
   "auto_write_dirs": ["./workspace/inbox"],
 
+  "engine": "claude",
+  "llm_base_url": "https://api.groq.com/openai/v1",
+  "llm_api_key": "",
+  "llm_model": "openai/gpt-oss-120b",
+  "llm_max_steps": 10,
+
   "claude_model": "",
   "claude_permission": "readonly",
   "claude_timeout_sec": 1800,
