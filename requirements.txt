@@ -1,0 +1,3 @@
+# Core bridge: Python 3.9+ standard library only.
+# Optional, only if "chrome_remote": true
+websockets>=12

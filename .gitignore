@@ -1,0 +1,15 @@
+# secrets and runtime data - never commit
+config.json
+state.json
+*.log
+*.log.old
+*.db
+*.sqlite
+.env
+*token*
+*secret*
+ngrok.exe
+ngrok
+workspace/
+__pycache__/
+*.bak_*

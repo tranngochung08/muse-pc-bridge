@@ -1,0 +1,24 @@
+{
+  "port": 8770,
+  "owner_name": "Alex",
+
+  "telegram_bot_token": "",
+  "telegram_owner_id": "",
+
+  "workdir": "./workspace",
+  "read_dirs": ["./workspace"],
+  "auto_write_dirs": ["./workspace/inbox"],
+
+  "claude_model": "",
+  "claude_permission": "readonly",
+  "claude_timeout_sec": 1800,
+
+  "tunnel": "none",
+  "ngrok_domain": "",
+  "public_url": "",
+
+  "chrome_remote": false,
+  "chrome_cdp_port": 9222,
+
+  "rate_limit_per_10min": 30
+}
